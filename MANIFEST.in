@@ -1,0 +1,7 @@
+include readme.md
+include LICENSE
+include pyproject.toml
+recursive-include configs *.yaml
+recursive-include data *.npz
+recursive-include scripts *.py *.sh
+recursive-include tests *.py

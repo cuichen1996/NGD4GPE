@@ -1,0 +1,81 @@
+experiment:
+  name: 3d_lattice_sobolev
+  seed: 42
+  output_dir: runs/
+
+problem:
+  dim: 3
+  domain_half_size: 6.0
+  potential:
+    type: optical_lattice
+    beta: 200
+    omega_x: 1.0
+    omega_y: 1.0
+    omega_z: 1.0
+    lattice_strength: 2.5
+    lattice_k: 0.7853981633974483   # π/4 — matches Julia notebook sin(π/4·x)²
+    scale: 1.0                      # no ½ prefactor for 3-D (Julia returns (v_ha+v_opt)/2 explicitly)
+  reference:
+    type: dftk
+    path: data/dftk_3D_BCZ_kappa_200.npz
+
+model:
+  type: log_wavefunction
+  hidden_dim: 50
+  depth: 5
+  activation: tanh
+  fourier_features:
+    embed_dim: 32
+    scale: 0.25
+    trainable: true
+
+sampling:
+  type: metropolis_hastings
+  n_walkers: 8000
+  step_size: 0.5
+  burn_in: 100
+  steps_per_epoch: 10
+
+normalization:
+  type: adis
+  n_samples: 8000
+  alpha: 0.8
+
+metric:
+  type: sobolev
+  sobolev_mvp_mode: explicit
+  
+preconditioner:
+  type: nystrom
+  rank: 128
+  update_freq: 10
+
+solver:
+  type: pcg
+  max_iter: 10
+  tol: 1.0e-6
+
+optimizer:
+  schedule:
+    tau:
+      type: adaptive_paper_5_5
+      factor: 0.1
+      min_val: 1.0e-5
+    damping:
+      type: residual_clip
+      max: 1.0e-3
+      min_val: 1.0e-4
+      c: 1.0e-3
+  spring_momentum: 0.0
+  grad_clip: 0.5
+
+training:
+  n_epochs: 100
+  checkpoint_every: 50
+  selection_start_epoch: 11
+  hutchinson_threshold: 4
+  jacobian_batch_size: 8000
+
+logging:
+  format: jsonl
+  console_every: 10

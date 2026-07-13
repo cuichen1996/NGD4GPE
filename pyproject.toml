@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gpe-ngd"
+version = "0.1.0"
+description = "Projected Sobolev natural gradient descent for neural VMC solutions of the Gross-Pitaevskii equation"
+readme = "readme.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+authors = [
+    {name = "Chenglong Bao"},
+    {name = "Chen Cui"},
+    {name = "Kai Jiang"},
+    {name = "Shi Shu"},
+]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "torch>=2.1",
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+    "loguru>=0.7",
+    "matplotlib>=3.7",
+    "seaborn>=0.12",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4", "pytest-timeout>=2.1"]
+
+[project.scripts]
+gpe-ngd = "gpe_ngd.cli:main"
+
+[project.urls]
+Paper = "https://arxiv.org/abs/2512.11339"
+Repository = "https://github.com/cuichen1996/NGD4GPE"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["gpe_ngd*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+timeout = 300

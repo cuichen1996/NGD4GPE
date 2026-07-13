@@ -1,0 +1,80 @@
+experiment:
+  name: 2d_lattice_sobolev
+  seed: 42
+  output_dir: runs/
+
+problem:
+  dim: 2
+  domain_half_size: 8.0
+  potential:
+    type: optical_lattice
+    beta: 250
+    omega_x: 1.0
+    omega_y: 2.0
+    lattice_strength: 10.0
+    scale: 0.5
+  reference:
+    type: dftk
+    path: data/dftk_2D_kappa_250.npz
+
+model:
+  type: log_wavefunction
+  hidden_dim: 50
+  depth: 5
+  activation: tanh
+  fourier_features:
+    embed_dim: 32
+    scale: 1.0
+    trainable: true
+
+sampling:
+  type: metropolis_hastings
+  n_walkers: 4000
+  step_size: 0.5
+  burn_in: 100
+  steps_per_epoch: 10
+
+normalization:
+  type: grid
+  grid_resolution: 100
+
+metric:
+  type: sobolev
+  sobolev_mvp_mode: explicit
+  implicit_batch_size: 0
+
+preconditioner:
+  type: nystrom
+  rank: 128
+  update_freq: 10
+
+solver:
+  type: pcg
+  max_iter: 10
+  tol: 1.0e-2
+
+optimizer:
+  schedule:
+    tau:
+      type: adaptive_paper_5_5
+      factor: 0.1
+      min_val: 1.0e-5
+    damping:
+      type: residual_clip
+      max: 1.0e-3
+      min_val: 1.0e-4
+      c: 1.0e-3
+  spring_momentum: 0.0
+  grad_clip: 0.5
+
+training:
+  n_epochs: 100
+  checkpoint_every: 50
+  selection_start_epoch: 11
+  hutchinson_threshold: 4
+  jacobian_batch_size: 4000
+  ref_eval_freq: 10
+
+logging:
+  format: jsonl
+  console_every: 10
